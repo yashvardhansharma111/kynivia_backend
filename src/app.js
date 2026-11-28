@@ -26,12 +26,36 @@ app.use(cors({
 app.use(express.json({ limit: '50kb' }));
 app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'));
 
-app.get('/api/v1/health', (_req, res) => {
-  res.json({
-    status: 'ok',
-    uptime: process.uptime(),
+// Mongoose connection states, for a readable health payload
+const MONGO_STATES = ['disconnected', 'connected', 'connecting', 'disconnecting'];
+
+function health(_req, res) {
+  const state = mongoose.connection.readyState;
+  const ok = state === 1;
+  // 503 when the DB is down so uptime monitors actually catch it, rather
+  // than reporting green because the process happens to be listening.
+  res.status(ok ? 200 : 503).json({
+    status: ok ? 'ok' : 'degraded',
+    uptime: Math.round(process.uptime()),
     version: '1.0.0',
-    mongoState: mongoose.connection.readyState,
+    mongoState: state,
+    mongo: MONGO_STATES[state] ?? 'unknown',
+    timestamp: new Date().toISOString(),
+  });
+}
+
+// Three paths for the same check. Render's free tier sleeps after ~15 min
+// idle, so a cron pings one of these to keep the instance warm; monitors
+// conventionally look for /health, and hitting / should not 404.
+app.get('/api/v1/health', health);
+app.get('/health', health);
+app.get('/healthz', health);
+
+app.get('/', (_req, res) => {
+  res.json({
+    service: 'kyniva-backend',
+    status: 'ok',
+    docs: '/api/v1/health',
   });
 });
 
