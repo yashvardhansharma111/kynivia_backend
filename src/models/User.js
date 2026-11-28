@@ -31,8 +31,6 @@ const userSchema = new Schema({
   lastLoginAt: { type: Date, default: null },
 }, { timestamps: true });
 
-userSchema.index({ email: 1 }, { unique: true });
-
 userSchema.methods.comparePassword = function (plain) {
   return compare(plain, this.passwordHash);
 };

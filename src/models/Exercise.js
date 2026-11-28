@@ -36,7 +36,6 @@ const exerciseSchema = new Schema({
   substitutes: [{ type: Schema.Types.ObjectId, ref: 'Exercise' }],
 }, { timestamps: true });
 
-exerciseSchema.index({ slug: 1 }, { unique: true });
 exerciseSchema.index({ bodyPart: 1, difficultyLevel: 1 });
 exerciseSchema.index({ equipment: 1 });
 exerciseSchema.index({ avoidIfInjury: 1 });

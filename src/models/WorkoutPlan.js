@@ -33,7 +33,6 @@ const workoutPlanSchema = new Schema({
   coverImageUrl: { type: String, default: null },
 }, { timestamps: true });
 
-workoutPlanSchema.index({ slug: 1 }, { unique: true });
 workoutPlanSchema.index({ targetLevel: 1, isActive: 1 });
 
 export default mongoose.model('WorkoutPlan', workoutPlanSchema);
